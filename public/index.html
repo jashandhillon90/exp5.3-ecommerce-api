@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>E-commerce Catalog Dashboard</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .card { background: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { color: #333; }
+        .low-stock { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🛒 Product Management Dashboard</h1>
+    
+    <div id="lowStockReport" class="card">
+        <h2>⚠️ Low Stock Alert (Aggregation)</h2>
+        <div id="lowStockData">Loading...</div>
+    </div>
+
+    <div id="productCatalog" class="card">
+        <h2>📦 Full Product Catalog</h2>
+        <ul id="productList"></ul>
+    </div>
+
+    <script>
+        // 1. Fetch Low Stock Report (Experiment 5.3 Core)
+        async function fetchLowStock() {
+            const res = await fetch('/api/products/reports/low-stock');
+            const data = await res.json();
+            const container = document.getElementById('lowStockData');
+            container.innerHTML = data.lowStockProducts.map(p => `
+                <p><strong>${p.name}</strong>: ${p.lowStockVariants.map(v => 
+                    `<span class="low-stock">${v.color} (${v.stock} left)</span>`
+                ).join(', ')}</p>
+            `).join('') || "All stock levels are healthy!";
+        }
+
+        // 2. Fetch All Products
+        async function fetchProducts() {
+            const res = await fetch('/api/products');
+            const data = await res.json();
+            const list = document.getElementById('productList');
+            list.innerHTML = data.map(p => `<li>${p.name} - $${p.price || 'N/A'}</li>`).join('');
+        }
+
+        fetchLowStock();
+        fetchProducts();
+    </script>
+</body>
+</html>
